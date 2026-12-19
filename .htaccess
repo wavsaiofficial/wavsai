@@ -1,0 +1,46 @@
+
+
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    # Nothing below core/ is meant for visitors: it holds the configuration, the logs and the
+    # sessions. Only the static files of addons are served from there.
+    RewriteCond %{REQUEST_URI} !/core/addons/[^/]+/Source/.+\.(css|js|png|jpe?g|gif|svg|webp|ico|woff2?|ttf)$ [NC]
+    RewriteRule ^core(/|$) - [F,L]
+
+    # Database dumps, backups and hidden files.
+    RewriteRule \.(sql|bak|old|log|zip|tgz|gz|env)$ - [F,L,NC]
+    RewriteRule (^|/)\.(?!well-known) - [F,L]
+
+    # Uploads live in assets/. A script that ends up there must never run; the theme's own
+    # stylesheet generator is the one exception.
+    RewriteCond %{REQUEST_URI} !/assets/templates/[^/]+/css/color\.php$
+    RewriteRule ^assets/.+\.(php\d*|phtml|phar|pht|phps)$ - [F,L,NC]
+
+    # The Vite build is committed at /build in this directory, so it is served straight off
+    # disk by the front-controller rules below - no rewrite into core/public, which is
+    # gitignored and never ships.
+
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Redirect Trailing Slashes If Not A Folder...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # Send Requests To Front Controller...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+
+    <Files .env>
+        Order allow,deny
+        Deny from all
+    </Files>
+</IfModule>

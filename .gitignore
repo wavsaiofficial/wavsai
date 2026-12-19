@@ -1,0 +1,5 @@
+﻿.env
+core/.env
+core/vendor/
+core/node_modules/
+*.zip
